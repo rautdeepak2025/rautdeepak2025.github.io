@@ -1,8 +1,8 @@
 <!doctype html>
 <html lang="en">
 <head>
-<title>TriDev Cosmos (@tridevcosmos) — Space Robots, AI Games &amp; Devlog Universe</title>
-<meta name="description" content="Play Space Robots & AI browser games (SparkBot AI Quest, Orbital Rover Rescue), watch Pixar-style Kids Coding Devlogs, read GameTech engineering blogs, and explore TriDev Cosmos.">
+<title>TriDev Cosmos (@tridevcosmos) — Global Space Robots, AI Games &amp; Devlog Universe</title>
+<meta name="description" content="Play 3 live Space Robots & AI browser games (SparkBot AI Quest, Orbital Rover Rescue, Nebula Swarm Drones), claim your Space Cadet Certificate, and explore TriDev Cosmos.">
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1">
 <meta name="theme-color" content="#050816">
@@ -20,10 +20,11 @@
   .nav-brand { display:flex; align-items:center; gap:10px; text-decoration:none; color:var(--text); font-weight:800; font-size:18px; }
   .nav-brand img { width:36px; height:36px; border-radius:50%; }
   .nav-links { display:flex; flex-wrap:wrap; gap:10px; align-items:center; }
-  .btn { display:inline-block; padding:8px 14px; border-radius:10px; background:#1e293b; color:var(--text); text-decoration:none; font-weight:700; font-size:13.5px; border:1px solid rgba(148,163,184,0.28); }
+  .btn { display:inline-block; padding:8px 14px; border-radius:10px; background:#1e293b; color:var(--text); text-decoration:none; font-weight:700; font-size:13.5px; border:1px solid rgba(148,163,184,0.28); cursor:pointer; }
   .btn:hover { background:#334155; }
   .btn-primary { background:linear-gradient(135deg,var(--cyan),#6366f1); color:#040714; border:none; }
   .btn-gold { background:var(--gold); color:#040714; border:none; }
+  select.lang { background:#0f172a; color:var(--cyan); border:1px solid var(--border); border-radius:10px; padding:7px 10px; font-weight:700; font-size:13px; }
   .hero { display:grid; grid-template-columns:1.2fr 1fr; gap:20px; align-items:center; background:var(--panel); border:1px solid var(--border); border-radius:20px; padding:26px; margin-bottom:24px; }
   @media (max-width:860px) { .hero { grid-template-columns:1fr; } }
   .hero h1 { margin:0 0 10px; font-size:clamp(28px,4vw,42px); line-height:1.15; }
@@ -40,6 +41,8 @@
   article.post { background:var(--panel); border:1px solid var(--border); border-radius:20px; padding:28px; max-width:900px; margin:0 auto; }
   article.post h1 { margin-top:4px; font-size:clamp(24px,3.2vw,34px); line-height:1.2; }
   article.post h2 { color:var(--cyan); margin-top:26px; font-size:21px; }
+  .cert-grid { display:grid; grid-template-columns:1fr 1.2fr; gap:18px; align-items:center; }
+  @media (max-width:860px) { .cert-grid { grid-template-columns:1fr; } }
   footer { margin-top:34px; text-align:center; color:var(--muted); font-size:13px; border-top:1px solid rgba(148,163,184,0.18); padding-top:18px; }
 </style>
 </head>
@@ -51,24 +54,31 @@
     <span>TRIDEV COSMOS <small style="color:var(--cyan);font-size:12px;font-weight:700;">@tridevcosmos</small></span>
   </a>
   <div class="nav-links">
-    <a class="btn btn-primary" href="games/orbital_rover_rescue/index.html">🛰️ Play Orbital Rover</a>
-    <a class="btn" href="https://rautdeepak2025.github.io/tridev-sparkbot-ai-quest/">🤖 Play SparkBot AI</a>
-    <a class="btn" href="blog/index.html">📰 Space &amp; AI Blog</a>
-    <a class="btn btn-gold" href="index.html#monetization">💎 Starter Kits</a>
-    <a class="btn" href="https://www.youtube.com/@tridevcosmos" target="_blank" rel="noopener">▶️ YouTube</a>
-    <a class="btn" href="https://www.reddit.com/r/tridevcosmos/" target="_blank" rel="noopener">💬 Reddit</a>
+    <a class="btn btn-primary" href="games/orbital_rover_rescue/index.html">🛰️ Ep.2 Orbital Rover</a>
+    <a class="btn" href="games/nebula_swarm_drones/index.html">🐝 Ep.3 Nebula Swarm</a>
+    <a class="btn" href="https://rautdeepak2025.github.io/tridev-sparkbot-ai-quest/">🤖 Ep.1 SparkBot</a>
+    <a class="btn" href="blog/index.html">📰 Blog</a>
+    <a class="btn btn-gold" href="index.html#certificate">🏆 Certificate</a>
+    <select class="lang" id="langSelect" onchange="setLocale(this.value)" aria-label="Language">
+      <option value="en">🌍 English</option>
+      <option value="hi">🇮🇳 हिन्दी</option>
+      <option value="mr">🇮🇳 मराठी</option>
+      <option value="es">🇪🇸 Español</option>
+      <option value="sv">🇸🇪 Svenska</option>
+      <option value="fr">🇫🇷 Français</option>
+    </select>
   </div>
 </nav>
 
   <section class="hero">
     <div>
-      <span class="badge-pill">GAMETECH · SPACE · AI ROBOT UNIVERSE</span>
-      <h1>Build AI Space Games.<br><span style="color:var(--cyan);">Learn Real Physics &amp; Code.</span></h1>
-      <p style="color:var(--muted);font-size:15.5px;">Welcome to <strong>TriDev Cosmos (@tridevcosmos)</strong> — an open playable universe where young coders and creators play browser Space Robot games powered by real A* Pathfinding, Newton Orbital Gravity, Boids Swarms, and Mini-ML — paired with 3D Pixar-style animated devlogs and live interactive coding streams.</p>
+      <span class="badge-pill" id="tBadge">GAMETECH · SPACE · AI ROBOT UNIVERSE</span>
+      <h1 id="tHeroTitle">Build AI Space Games.<br><span style="color:var(--cyan);">Learn Real Physics &amp; Code.</span></h1>
+      <p id="tHeroDesc" style="color:var(--muted);font-size:15.5px;">Welcome to <strong>TriDev Cosmos (@tridevcosmos)</strong> — an open playable universe where young coders and creators worldwide play browser Space Robot games powered by real A* Pathfinding, Newton Orbital Gravity, Boids Swarms, and Mini-ML.</p>
       <div style="display:flex;flex-wrap:wrap;gap:10px;margin-top:16px;">
-        <a class="btn btn-primary" href="games/orbital_rover_rescue/index.html">🚀 Launch Ep.2: Orbital Rover Rescue</a>
-        <a class="btn" href="https://rautdeepak2025.github.io/tridev-sparkbot-ai-quest/">🤖 Launch Ep.1: SparkBot AI Quest</a>
-        <a class="btn" href="blog/index.html">📖 Read Space Devlog Series</a>
+        <a class="btn btn-primary" href="games/orbital_rover_rescue/index.html">🛰️ Play Ep.2: Orbital Rover</a>
+        <a class="btn" href="games/nebula_swarm_drones/index.html">🐝 Play Ep.3: Nebula Swarm</a>
+        <a class="btn" href="https://rautdeepak2025.github.io/tridev-sparkbot-ai-quest/">🤖 Play Ep.1: SparkBot AI</a>
       </div>
     </div>
     <div>
@@ -76,87 +86,129 @@
     </div>
   </section>
 
-  <h2 style="margin:0 0 12px;">🪐 Space Robots Game Universe (Season 1)</h2>
+  <h2 id="tSecGames" style="margin:0 0 12px;">🪐 Space Robots Game Universe (3 Live Playable Builds)</h2>
   <section class="cards">
     <div class="card">
-      <div>
-        <span class="tag tag-live">EPISODE 1 · LIVE PLAYABLE</span>
-        <h3 style="margin-top:8px;">🤖 SparkBot AI Quest</h3>
-        <p>Program visual code blocks, race GlitchByte with real A* (g+h) pathfinding, and train a nearest-centroid Mini-ML classifier across 5 neon cyber-grid labs.</p>
-      </div>
-      <div style="display:flex;gap:8px;flex-wrap:wrap;">
-        <a class="btn btn-primary" href="https://rautdeepak2025.github.io/tridev-sparkbot-ai-quest/">▶ Play Ep.1 Free</a>
-        <a class="btn" href="blog/01-coding-astar-robot-ai-game-for-kids.html">Read Devlog</a>
-      </div>
+      <div><span class="tag tag-live">EPISODE 1 · LIVE PLAYABLE</span><h3 style="margin-top:8px;">🤖 SparkBot AI Quest</h3><p>Program visual code blocks, race GlitchByte with real A* (g+h) pathfinding, and train a Mini-ML classifier.</p></div>
+      <div style="display:flex;gap:8px;flex-wrap:wrap;"><a class="btn btn-primary" href="https://rautdeepak2025.github.io/tridev-sparkbot-ai-quest/">▶ Play Ep.1 Free</a><a class="btn" href="blog/01-coding-astar-robot-ai-game-for-kids.html">Devlog #1</a></div>
     </div>
-
     <div class="card">
-      <div>
-        <span class="tag tag-live">EPISODE 2 · NEW LIVE BUILD</span>
-        <h3 style="margin-top:8px;">🛰️ Orbital Rover Rescue</h3>
-        <p>Slingshot around multi-planet Newton gravity wells with a 60-step RK2 trajectory predictor, toggle PD Autopilot AI, and fly beside 8 Boids Swarm drones.</p>
-      </div>
-      <div style="display:flex;gap:8px;flex-wrap:wrap;">
-        <a class="btn btn-primary" href="games/orbital_rover_rescue/index.html">🚀 Play Ep.2 Free</a>
-        <a class="btn" href="blog/02-orbital-gravity-physics-and-ai-autopilot-in-js.html">Read Devlog</a>
-      </div>
+      <div><span class="tag tag-live">EPISODE 2 · LIVE PLAYABLE</span><h3 style="margin-top:8px;">🛰️ Orbital Rover Rescue</h3><p>Slingshot around Newton gravity wells with a 60-step RK2 trajectory predictor and PD AI Autopilot.</p></div>
+      <div style="display:flex;gap:8px;flex-wrap:wrap;"><a class="btn btn-primary" href="games/orbital_rover_rescue/index.html">🚀 Play Ep.2 Free</a><a class="btn" href="blog/02-orbital-gravity-physics-and-ai-autopilot-in-js.html">Devlog #2</a></div>
     </div>
-
     <div class="card">
+      <div><span class="tag tag-live">EPISODE 3 · NEW LIVE BUILD</span><h3 style="margin-top:8px;">🐝 Nebula Swarm Drones</h3><p>Tune Boids Separation, Alignment, Cohesion &amp; Threat Intercept sliders live for up to 28 space drones!</p></div>
+      <div style="display:flex;gap:8px;flex-wrap:wrap;"><a class="btn btn-primary" href="games/nebula_swarm_drones/index.html">🐝 Play Ep.3 Free</a><a class="btn" href="blog/04-boids-swarm-flocking-ai-space-drones.html">Devlog #4</a></div>
+    </div>
+  </section>
+
+  <section id="certificate" class="card" style="margin-bottom:28px;border-color:rgba(52,211,153,0.45);">
+    <div class="cert-grid">
       <div>
-        <span class="tag tag-next">EPISODE 3–5 · ROADMAP SERIES</span>
-        <h3 style="margin-top:8px;">🌌 Nebula Swarm · Moon Architect · HyperMind</h3>
-        <p>Upcoming Cosmos missions: Boids Fleet Defense (Ep.3), Genetic-Algorithm Lunar Power Grids (Ep.4), and Multi-Agent Space Station Co-op Boss (Ep.5).</p>
+        <span class="tag tag-live" id="tCertBadge">GLOBAL STEM CHALLENGE · FREE DOWNLOAD</span>
+        <h2 id="tCertTitle" style="margin:6px 0 8px;">🏆 Claim Your Space Cadet AI Certificate</h2>
+        <p id="tCertDesc" style="color:var(--muted);font-size:14px;">Cleared levels in SparkBot AI, Orbital Rover Rescue, or Nebula Swarm? Enter your Callsign below to generate an instant high-res PNG diploma you can share with friends, classrooms, Reddit, and social channels!</p>
+        <div style="display:flex;flex-wrap:wrap;gap:8px;margin-top:10px;">
+          <input id="cadetName" type="text" value="Helios Pilot" placeholder="Enter your name or callsign" style="padding:9px 12px;border-radius:10px;border:1px solid var(--border);background:#02050e;color:#fff;font-weight:700;min-width:210px;">
+          <select id="cadetRank" style="padding:9px 12px;border-radius:10px;border:1px solid var(--border);background:#02050e;color:#38bdf8;font-weight:700;">
+            <option value="Ep.1–3 Grand Space AI Architect">Grand Space AI Architect (Ep.1–3)</option>
+            <option value="Ep.1 A* Pathfinding Pioneer">A* Pathfinding Pioneer (Ep.1)</option>
+            <option value="Ep.2 Orbital Gravity Pilot">Orbital Gravity Pilot (Ep.2)</option>
+            <option value="Ep.3 Boids Swarm Commander">Boids Swarm Commander (Ep.3)</option>
+          </select>
+          <button class="btn btn-gold" onclick="downloadCert()">⬇️ Download PNG</button>
+          <button class="btn" onclick="copyShareChallenge()">🔗 Copy Challenge Link</button>
+        </div>
+        <div id="shareMsg" style="font-size:12.5px;color:var(--green);margin-top:6px;"></div>
       </div>
       <div>
-        <a class="btn" href="https://www.reddit.com/r/tridevcosmos/" target="_blank" rel="noopener">Vote on Next Mission in r/tridevcosmos</a>
+        <canvas id="certCanvas" width="760" height="460" style="width:100%;height:auto;border-radius:14px;border:1px solid var(--border);"></canvas>
       </div>
     </div>
   </section>
 
-  <h2 style="margin:0 0 12px;">📰 Engineering &amp; AI Drama Devlog Blog</h2>
+  <h2 id="tSecBlog" style="margin:0 0 12px;">📰 Engineering &amp; AI Drama Devlog Blog (4 Articles)</h2>
   <section class="cards">
-    <div class="card">
-      <div>
-        <span class="tag tag-gold">DEVLOG #1 · PATHFINDING &amp; ML</span>
-        <h3 style="margin-top:8px;">How Kids Can Code Real A* &amp; Mini-ML Robots in 1 File</h3>
-        <p>Step-by-step architecture behind SparkBot AI Quest — heuristic scoring, obstacle avoidance, and interactive training matrices.</p>
-      </div>
-      <a class="btn" href="blog/01-coding-astar-robot-ai-game-for-kids.html">Read Article →</a>
-    </div>
-    <div class="card">
-      <div>
-        <span class="tag tag-gold">DEVLOG #2 · ORBITAL PHYSICS &amp; BOIDS</span>
-        <h3 style="margin-top:8px;">Simulating Orbital Gravity &amp; AI Autopilot Thrusters in JS</h3>
-        <p>The math and code powering Orbital Rover Rescue: F = GM/r², 60-step trajectory lookahead, and flocking drone formation AI.</p>
-      </div>
-      <a class="btn" href="blog/02-orbital-gravity-physics-and-ai-autopilot-in-js.html">Read Article →</a>
-    </div>
-    <div class="card">
-      <div>
-        <span class="tag tag-gold">DEVLOG #3 · LOCAL AI CINEMA &amp; LIVE</span>
-        <h3 style="margin-top:8px;">Producing Pixar-Style Space Robot Dramas &amp; Live Streams</h3>
-        <p>How FLUX.2, Wan2.2-TI2V-5B, Kokoro-82M, and low-CPU FFmpeg pipelines automate educational 3D space shows locally.</p>
-      </div>
-      <a class="btn" href="blog/03-local-ai-pixar-space-drama-and-live-streaming.html">Read Article →</a>
-    </div>
+    <div class="card"><div><span class="tag tag-gold">DEVLOG #1</span><h3 style="margin-top:8px;">A* Search &amp; Mini-ML in 1 File</h3><p>Manhattan heuristic &amp; centroid training inside SparkBot AI Quest.</p></div><a class="btn" href="blog/01-coding-astar-robot-ai-game-for-kids.html">Read →</a></div>
+    <div class="card"><div><span class="tag tag-gold">DEVLOG #2</span><h3 style="margin-top:8px;">Orbital Gravity &amp; PD Autopilot</h3><p>Multi-planet slingshots &amp; 60-step trajectory prediction in JS.</p></div><a class="btn" href="blog/02-orbital-gravity-physics-and-ai-autopilot-in-js.html">Read →</a></div>
+    <div class="card"><div><span class="tag tag-gold">DEVLOG #3</span><h3 style="margin-top:8px;">3D Toon Cinema &amp; Live Streams</h3><p>Local FLUX.2, Wan2.2, Kokoro &amp; 720p30 RTMP marathons.</p></div><a class="btn" href="blog/03-local-ai-pixar-space-drama-and-live-streaming.html">Read →</a></div>
+    <div class="card"><div><span class="tag tag-gold">DEVLOG #4</span><h3 style="margin-top:8px;">28-Drone Boids Swarm AI</h3><p>Separation, Alignment &amp; Cohesion math inside Nebula Swarm Drones.</p></div><a class="btn" href="blog/04-boids-swarm-flocking-ai-space-drones.html">Read →</a></div>
   </section>
 
   <section id="monetization" class="card" style="border-color:rgba(251,191,36,0.45);">
-    <span class="tag tag-gold">CREATOR ECOSYSTEM · OPEN &amp; EARNING ROADMAP</span>
-    <h3>💎 Play Free Forever + Pro Creator Kits &amp; Live Community</h3>
-    <p>Every browser game and educational episode on <strong>@tridevcosmos</strong> is free to play and inspect so young builders can learn AI &amp; space physics without paywalls. Pro creator packs (complete 5-episode Unity/WebGL starter templates, sound packs, 3D Space Robot character prompt books, and live workshop streams) support development alongside YouTube memberships and open-source sponsorships.</p>
+    <span class="tag tag-gold">GLOBAL CREATOR ECOSYSTEM · OPEN &amp; EARNING ROADMAP</span>
+    <h3 id="tEcoTitle">💎 Free Worldwide for Schools &amp; Builders · Pro Kits &amp; Community</h3>
+    <p>Every browser Space Robot game runs with zero install on laptops, tablets, and school Chromebooks globally. Explore source code on GitHub, join discussions on <strong>r/tridevcosmos</strong>, and subscribe on <strong>@tridevcosmos</strong> for Season 1 episodes &amp; upcoming Creator Source Packs.</p>
     <div style="display:flex;flex-wrap:wrap;gap:10px;">
-      <a class="btn btn-gold" href="https://github.com/rautdeepak2025/tridev-sparkbot-ai-quest" target="_blank" rel="noopener">⭐ Star Open Source on GitHub</a>
-      <a class="btn" href="https://www.youtube.com/@tridevcosmos" target="_blank" rel="noopener">🔔 Subscribe @tridevcosmos</a>
-      <a class="btn" href="https://www.tryarcade.com/" target="_blank" rel="noopener">🕹️ TryArcade: tridevcosmos</a>
-      <a class="btn" href="https://www.reddit.com/r/tridevcosmos/" target="_blank" rel="noopener">🚀 Join r/tridevcosmos</a>
+      <a class="btn btn-gold" href="https://github.com/rautdeepak2025/tridevcosmos" target="_blank" rel="noopener">🌌 Open GitHub Lab (tridevcosmos)</a>
+      <a class="btn" href="https://github.com/rautdeepak2025/tridev-sparkbot-ai-quest" target="_blank" rel="noopener">⭐ SparkBot GitHub Repo</a>
+      <a class="btn" href="https://www.youtube.com/@tridevcosmos" target="_blank" rel="noopener">🔔 YouTube @tridevcosmos</a>
+      <a class="btn" href="https://www.reddit.com/r/tridevcosmos/" target="_blank" rel="noopener">🚀 Reddit r/tridevcosmos</a>
+      <a class="btn" href="https://www.tryarcade.com/profile" target="_blank" rel="noopener">🕹️ TryArcade: tridevcosmos</a>
     </div>
   </section>
 
-  <footer>
-    © 2026 TriDev Cosmos (@tridevcosmos) · Space Robots, GameTech &amp; AI Education · Open Hub hosted on GitHub Pages (<a href="sitemap.xml">sitemap.xml</a> · <a href="feed.xml">RSS feed</a>)
-  </footer>
+  <footer>© 2026 TriDev Cosmos (@tridevcosmos) · Space Robots, GameTech &amp; Global AI Education · <a href="sitemap.xml">sitemap.xml</a> · <a href="feed.xml">RSS feed</a></footer>
 </div>
+
+<script>
+const I18N = {
+  en: { h1: 'Build AI Space Games.<br><span style="color:var(--cyan);">Learn Real Physics &amp; Code.</span>', games: '🪐 Space Robots Game Universe (3 Live Playable Builds)', cert: '🏆 Claim Your Space Cadet AI Certificate' },
+  hi: { h1: 'AI स्पेस गेम्स बनाएं।<br><span style="color:var(--cyan);">असली फिजिक्स और कोडिंग सीखें।</span>', games: '🪐 स्पेस रोबोट्स गेम यूनिवर्स (3 लाइव गेम्स)', cert: '🏆 अपना स्पेस कैडेट AI सर्टिफिकेट डाउनलोड करें' },
+  mr: { h1: 'AI स्पेस गेम्स बनवा.<br><span style="color:var(--cyan);">खरे फिजिक्स आणि कोडिंग शिका.</span>', games: '🪐 स्पेस रोबोट्स गेम युनिव्हर्स (3 लाईव्ह गेम्स)', cert: '🏆 तुमचे स्पेस कॅडेट AI प्रमाणपत्र मिळवा' },
+  es: { h1: 'Crea Juegos Espaciales con IA.<br><span style="color:var(--cyan);">Aprende Física y Código Real.</span>', games: '🪐 Universo de Robots Espaciales (3 Juegos en Vivo)', cert: '🏆 Descarga tu Certificado Espacial de IA' },
+  sv: { h1: 'Bygg Rymdspel med AI.<br><span style="color:var(--cyan);">Lär dig Riktig Fysik &amp; Kod.</span>', games: '🪐 Rymdrobotar Speluniversum (3 Live-byggen)', cert: '🏆 Hämta ditt Space Cadet AI-certifikat' },
+  fr: { h1: 'Créez des Jeux Spatiaux IA.<br><span style="color:var(--cyan);">Apprenez la Physique &amp; le Code.</span>', games: '🪐 Univers Robots Spatiaux (3 Jeux en Ligne)', cert: '🏆 Obtenez votre Certificat Cadet IA Spatial' },
+};
+function setLocale(lang) {
+  const d = I18N[lang] || I18N.en;
+  document.getElementById("tHeroTitle").innerHTML = d.h1;
+  document.getElementById("tSecGames").textContent = d.games;
+  document.getElementById("tCertTitle").textContent = d.cert;
+  try { localStorage.setItem("tridev_lang", lang); } catch(_) {}
+}
+const p = new URLSearchParams(location.search);
+const initLang = p.get("lang") || (function(){ try{return localStorage.getItem("tridev_lang");}catch(_){return "en";} })() || "en";
+if (I18N[initLang]) { document.getElementById("langSelect").value = initLang; setLocale(initLang); }
+
+function renderCert() {
+  const c = document.getElementById("certCanvas"), ctx = c.getContext("2d");
+  const name = (document.getElementById("cadetName").value || "Helios Pilot").trim().slice(0, 32);
+  const rank = document.getElementById("cadetRank").value;
+  ctx.fillStyle = "#050919"; ctx.fillRect(0, 0, c.width, c.height);
+  const gr = ctx.createRadialGradient(380, 210, 40, 380, 210, 380);
+  gr.addColorStop(0, "rgba(168,85,247,0.22)"); gr.addColorStop(1, "rgba(5,9,25,0)");
+  ctx.fillStyle = gr; ctx.fillRect(0, 0, c.width, c.height);
+  ctx.strokeStyle = "#38bdf8"; ctx.lineWidth = 4; ctx.strokeRect(20, 20, c.width - 40, c.height - 40);
+  ctx.strokeStyle = "#fbbf24"; ctx.lineWidth = 2; ctx.strokeRect(32, 32, c.width - 64, c.height - 64);
+  ctx.textAlign = "center";
+  ctx.fillStyle = "#38bdf8"; ctx.font = "bold 18px system-ui"; ctx.fillText("TRIDEV COSMOS · GLOBAL SPACE AI ACADEMY", c.width / 2, 86);
+  ctx.fillStyle = "#fde047"; ctx.font = "bold 34px system-ui"; ctx.fillText("MISSION COMPLETION CERTIFICATE", c.width / 2, 134);
+  ctx.fillStyle = "#94a3b8"; ctx.font = "16px system-ui"; ctx.fillText("AWARDED TO SPACE CADET", c.width / 2, 184);
+  ctx.fillStyle = "#ffffff"; ctx.font = "bold 44px system-ui"; ctx.fillText(name, c.width / 2, 240);
+  ctx.fillStyle = "#34d399"; ctx.font = "bold 22px system-ui"; ctx.fillText(rank, c.width / 2, 294);
+  ctx.fillStyle = "#cbd5e1"; ctx.font = "15px system-ui";
+  ctx.fillText("Completed Real Browser AI Engineering · A* · Gravity · Boids", c.width / 2, 344);
+  ctx.fillStyle = "#38bdf8"; ctx.font = "bold 14px system-ui";
+  ctx.fillText("Play Free: https://rautdeepak2025.github.io/   ·   @tridevcosmos", c.width / 2, 396);
+}
+document.getElementById("cadetName").addEventListener("input", renderCert);
+document.getElementById("cadetRank").addEventListener("change", renderCert);
+function downloadCert() {
+  renderCert();
+  const a = document.createElement("a");
+  a.download = "TriDevCosmos_SpaceCadet_Certificate.png";
+  a.href = document.getElementById("certCanvas").toDataURL("image/png");
+  a.click();
+  document.getElementById("shareMsg").textContent = "✅ Certificate PNG generated & downloaded!";
+}
+function copyShareChallenge() {
+  const name = encodeURIComponent((document.getElementById("cadetName").value || "Helios Pilot").trim());
+  const url = "https://rautdeepak2025.github.io/?challenger=" + name;
+  if (navigator.clipboard) navigator.clipboard.writeText(url).catch(()=>{});
+  document.getElementById("shareMsg").textContent = "✅ Share link copied: " + url;
+}
+renderCert();
+</script>
 </body>
 </html>
