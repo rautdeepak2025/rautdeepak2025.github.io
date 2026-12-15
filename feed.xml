@@ -1,0 +1,7 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<rss version="2.0"><channel>
+  <title>TriDev Cosmos — Space Robots &amp; AI GameTech Blog</title>
+  <link>https://rautdeepak2025.github.io/blog/index.html</link>
+  <description>Interactive Space Robot games, A* &amp; orbital physics devlogs, and local AI animation workflows.</description>
+  <item><title>How Kids Can Code Real A* Pathfinding & Mini-ML Robots in One File</title><link>https://rautdeepak2025.github.io/blog/01-coding-astar-robot-ai-game-for-kids.html</link><description>Learn the g + h Manhattan heuristic and nearest-centroid ML classifier powering Episode 1 (SparkBot AI Quest).</description></item><item><title>Orbital Gravity Physics, Trajectory Prediction & AI Autopilot in Browser JS</title><link>https://rautdeepak2025.github.io/blog/02-orbital-gravity-physics-and-ai-autopilot-in-js.html</link><description>Inside Episode 2 (Orbital Rover Rescue): Newton gravity slingshots, 60-step path lookahead, PD autopilot, and Boids flocking drones.</description></item><item><title>Producing 3D Pixar-Style Space Robot Dramas & Live Streams Locally</title><link>https://rautdeepak2025.github.io/blog/03-local-ai-pixar-space-drama-and-live-streaming.html</link><description>How TriDev Cosmos combines local diffusion, I2V motion, neural TTS, and 2-second GOP RTMP live marathons on Apple Silicon.</description></item>
+</channel></rss>
