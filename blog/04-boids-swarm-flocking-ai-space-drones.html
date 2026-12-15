@@ -1,0 +1,83 @@
+<!doctype html>
+<html lang="en">
+<head>
+<title>Boids Swarm Flocking AI &amp; Threat Interception for 28 Space Drones | TriDev Cosmos Blog</title>
+<meta name="description" content="Inside Episode 3 (Nebula Swarm Drones): implement Craig Reynolds Boids Flocking and live threat interception in browser JavaScript.">
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="theme-color" content="#050816">
+<link rel="icon" type="image/png" href="../assets/logo.png">
+<style>
+  :root {
+    --bg: #050816; --panel: rgba(12, 18, 42, 0.92); --border: rgba(56, 189, 248, 0.25);
+    --cyan: #38bdf8; --violet: #a855f7; --gold: #fbbf24; --green: #34d399; --text: #f1f5f9; --muted: #94a3b8;
+  }
+  * { box-sizing: border-box; }
+  body { margin:0; font-family: system-ui,-apple-system,Segoe UI,Roboto,sans-serif; background: radial-gradient(circle at 18% 12%, #131c45 0%, var(--bg) 58%); color: var(--text); line-height: 1.65; }
+  a { color: var(--cyan); }
+  .wrap { max-width: 1180px; margin: 0 auto; padding: 20px 18px 48px; }
+  nav.nav { display:flex; flex-wrap:wrap; align-items:center; justify-content:space-between; gap:14px; background:var(--panel); border:1px solid var(--border); border-radius:16px; padding:12px 18px; margin-bottom:22px; }
+  .nav-brand { display:flex; align-items:center; gap:10px; text-decoration:none; color:var(--text); font-weight:800; font-size:18px; }
+  .nav-brand img { width:36px; height:36px; border-radius:50%; }
+  .nav-links { display:flex; flex-wrap:wrap; gap:10px; align-items:center; }
+  .btn { display:inline-block; padding:8px 14px; border-radius:10px; background:#1e293b; color:var(--text); text-decoration:none; font-weight:700; font-size:13.5px; border:1px solid rgba(148,163,184,0.28); cursor:pointer; }
+  .btn:hover { background:#334155; }
+  .btn-primary { background:linear-gradient(135deg,var(--cyan),#6366f1); color:#040714; border:none; }
+  .btn-gold { background:var(--gold); color:#040714; border:none; }
+  select.lang { background:#0f172a; color:var(--cyan); border:1px solid var(--border); border-radius:10px; padding:7px 10px; font-weight:700; font-size:13px; }
+  .hero { display:grid; grid-template-columns:1.2fr 1fr; gap:20px; align-items:center; background:var(--panel); border:1px solid var(--border); border-radius:20px; padding:26px; margin-bottom:24px; }
+  @media (max-width:860px) { .hero { grid-template-columns:1fr; } }
+  .hero h1 { margin:0 0 10px; font-size:clamp(28px,4vw,42px); line-height:1.15; }
+  .badge-pill { display:inline-block; font-size:12px; font-weight:800; padding:4px 11px; border-radius:999px; background:rgba(56,189,248,0.16); border:1px solid rgba(56,189,248,0.4); color:var(--cyan); margin-bottom:10px; }
+  .cards { display:grid; grid-template-columns:repeat(auto-fit, minmax(280px, 1fr)); gap:16px; margin-bottom:28px; }
+  .card { background:var(--panel); border:1px solid var(--border); border-radius:16px; padding:18px; display:flex; flex-direction:column; justify-content:space-between; gap:12px; }
+  .card h3 { margin:0; font-size:18px; }
+  .card p { margin:0; color:var(--muted); font-size:14px; }
+  .tag { font-size:11px; font-weight:800; padding:3px 9px; border-radius:999px; display:inline-block; width:fit-content; }
+  .tag-live { background:rgba(52,211,153,0.18); color:var(--green); border:1px solid rgba(52,211,153,0.45); }
+  .tag-next { background:rgba(168,85,247,0.18); color:#d8b4fe; border:1px solid rgba(168,85,247,0.45); }
+  .tag-gold { background:rgba(251,191,36,0.18); color:var(--gold); border:1px solid rgba(251,191,36,0.45); }
+  pre { background:#02050e; border:1px solid rgba(56,189,248,0.2); border-radius:12px; padding:14px; overflow-x:auto; font-size:13px; color:#bae6fd; }
+  article.post { background:var(--panel); border:1px solid var(--border); border-radius:20px; padding:28px; max-width:900px; margin:0 auto; }
+  article.post h1 { margin-top:4px; font-size:clamp(24px,3.2vw,34px); line-height:1.2; }
+  article.post h2 { color:var(--cyan); margin-top:26px; font-size:21px; }
+  .cert-grid { display:grid; grid-template-columns:1fr 1.2fr; gap:18px; align-items:center; }
+  @media (max-width:860px) { .cert-grid { grid-template-columns:1fr; } }
+  footer { margin-top:34px; text-align:center; color:var(--muted); font-size:13px; border-top:1px solid rgba(148,163,184,0.18); padding-top:18px; }
+</style>
+</head>
+<body>
+<div class="wrap">
+  <nav class="nav">
+  <a class="nav-brand" href="../index.html">
+    <img src="../assets/logo.png" alt="TriDev Cosmos">
+    <span>TRIDEV COSMOS <small style="color:var(--cyan);font-size:12px;font-weight:700;">@tridevcosmos</small></span>
+  </a>
+  <div class="nav-links">
+    <a class="btn btn-primary" href="../games/orbital_rover_rescue/index.html">🛰️ Ep.2 Orbital Rover</a>
+    <a class="btn" href="../games/nebula_swarm_drones/index.html">🐝 Ep.3 Nebula Swarm</a>
+    <a class="btn" href="https://rautdeepak2025.github.io/tridev-sparkbot-ai-quest/">🤖 Ep.1 SparkBot</a>
+    <a class="btn" href="../blog/index.html">📰 Blog</a>
+    <a class="btn btn-gold" href="../index.html#certificate">🏆 Certificate</a>
+    
+  </div>
+</nav>
+  <article class="post">
+    <span class="tag tag-gold">TRIDEV COSMOS DEVLOG · EPISODE 3</span>
+    <h1>Boids Swarm Flocking AI &amp; Threat Interception for 28 Space Drones</h1>
+    <p style="color:var(--cyan);font-size:14px;">By TriDev Cosmos (@tridevcosmos) · GameTech, Space &amp; Swarm Intelligence</p>
+    <p>How do starlings, satellite constellations, and real-time strategy drone fleets fly together without colliding — with zero central server? In <strong>Episode 3</strong> (<a href="../games/nebula_swarm_drones/index.html">Nebula Swarm Drones</a>), players tune Separation, Alignment, Cohesion, and Threat Intercept live at 60 FPS.</p>
+    <h2>1. Three Simple Local Rules Produce Emergent Swarm Behavior</h2>
+    <ul>
+      <li><strong>Separation:</strong> Steer gently away from crowded drones closer than 30 px.</li>
+      <li><strong>Alignment:</strong> Match velocity with nearby drones within 78 px so the fleet turns smoothly together.</li>
+      <li><strong>Cohesion:</strong> Pull subtly toward the center of mass of neighbors so stragglers rejoin formation.</li>
+    </ul>
+<pre>const target = nearestThreat || boss || orbitPoint;
+ax += sepX * 0.14 * wSep + aliX * wAli + cohX * wCoh + (target.x - d.x) * gain;</pre>
+    <p><a class="btn btn-primary" href="../games/nebula_swarm_drones/index.html">🐝 Play Nebula Swarm Drones Free</a> <a class="btn btn-gold" href="../index.html#certificate">🏆 Claim Cadet Certificate</a></p>
+  </article>
+  <footer>© 2026 TriDev Cosmos (@tridevcosmos) · <a href="index.html">All Devlogs</a> · <a href="../index.html">Cosmos Hub</a></footer>
+</div>
+</body>
+</html>
