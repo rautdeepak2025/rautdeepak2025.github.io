@@ -1,0 +1,618 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Orbital Rover Rescue — Space Gravity &amp; AI Game | TriDev Cosmos</title>
+<style>
+  :root {
+    --bg: #040714;
+    --panel: rgba(12, 18, 42, 0.92);
+    --border: rgba(56, 189, 248, 0.28);
+    --cyan: #38bdf8;
+    --violet: #a855f7;
+    --gold: #fbbf24;
+    --green: #34d399;
+    --red: #f87171;
+    --text: #f1f5f9;
+    --muted: #94a3b8;
+  }
+  * { box-sizing: border-box; }
+  body {
+    margin: 0; font-family: system-ui, -apple-system, Segoe UI, Roboto, sans-serif;
+    background: radial-gradient(circle at 20% 10%, #10193c 0%, var(--bg) 60%);
+    color: var(--text); min-height: 100vh;
+  }
+  .wrap { max-width: 1220px; margin: 0 auto; padding: 14px 18px 28px; }
+  .topbar {
+    display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 12px;
+    background: var(--panel); border: 1px solid var(--border); border-radius: 16px;
+    padding: 12px 16px; margin-bottom: 14px;
+  }
+  .brand { display: flex; align-items: center; gap: 12px; }
+  .badge {
+    width: 40px; height: 40px; border-radius: 12px;
+    background: linear-gradient(135deg, var(--cyan), var(--violet), var(--gold));
+    display: grid; place-items: center; font-size: 20px; font-weight: 800; color: #040714;
+  }
+  .brand h1 { margin: 0; font-size: 18px; letter-spacing: 0.4px; }
+  .brand small { color: var(--cyan); display: block; font-size: 12px; }
+  .stats { display: flex; flex-wrap: wrap; gap: 8px; align-items: center; }
+  .pill {
+    background: rgba(15, 23, 42, 0.9); border: 1px solid rgba(148, 163, 184, 0.25);
+    padding: 6px 11px; border-radius: 999px; font-size: 13px; font-weight: 600;
+  }
+  button.btn, a.btn {
+    cursor: pointer; border: none; border-radius: 10px; padding: 8px 13px;
+    font-weight: 700; font-size: 13px; text-decoration: none;
+    background: #1e293b; color: var(--text); border: 1px solid rgba(148,163,184,0.3);
+    transition: transform .12s ease, background .15s ease;
+  }
+  button.btn:hover, a.btn:hover { transform: translateY(-1px); background: #334155; }
+  .btn-primary { background: linear-gradient(135deg, var(--cyan), #6366f1) !important; color: #040714 !important; border: none !important; }
+  .btn-gold { background: var(--gold) !important; color: #040714 !important; border: none !important; }
+  .btn-ai-on { background: rgba(52, 211, 153, 0.22) !important; border-color: var(--green) !important; color: var(--green) !important; }
+  .grid { display: grid; grid-template-columns: 1.55fr 1fr; gap: 14px; align-items: start; }
+  @media (max-width: 960px) { .grid { grid-template-columns: 1fr; } }
+  .card {
+    background: var(--panel); border: 1px solid var(--border); border-radius: 16px;
+    padding: 14px; box-shadow: 0 18px 42px rgba(0, 0, 0, 0.45);
+  }
+  .levels { display: flex; flex-wrap: wrap; gap: 6px; margin-bottom: 10px; }
+  .lvl-btn { font-size: 12px; padding: 6px 10px; border-radius: 9px; background: #0f172a; color: var(--muted); border: 1px solid rgba(148,163,184,0.2); cursor: pointer; font-weight: 700; }
+  .lvl-btn.active { background: var(--cyan); color: #040714; border-color: var(--cyan); }
+  canvas {
+    width: 100%; height: auto; border-radius: 12px; display: block;
+    background: #030612; border: 1px solid rgba(56, 189, 248, 0.2);
+    touch-action: none;
+  }
+  .controls-bar {
+    display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between;
+    gap: 8px; margin-top: 10px;
+  }
+  .dpad { display: flex; gap: 6px; }
+  .telem-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 8px; margin-top: 10px; }
+  .metric { background: rgba(15, 23, 42, 0.85); border: 1px solid rgba(148,163,184,0.2); border-radius: 12px; padding: 9px 11px; }
+  .metric small { color: var(--muted); font-size: 11px; display: block; text-transform: uppercase; letter-spacing: .5px; }
+  .metric strong { font-size: 16px; color: var(--cyan); }
+  .log {
+    margin-top: 10px; background: #02050f; border: 1px solid rgba(56,189,248,0.2);
+    border-radius: 10px; padding: 10px; font-family: ui-monospace, SFMono-Regular, Menlo, monospace;
+    font-size: 12px; color: #bae6fd; height: 150px; overflow-y: auto; line-height: 1.45;
+  }
+  .modal {
+    position: fixed; inset: 0; background: rgba(2, 6, 23, 0.82); display: none;
+    place-items: center; padding: 18px; z-index: 40;
+  }
+  .modal.open { display: grid; }
+  .modal-card {
+    max-width: 720px; width: 100%; background: #0b1228; border: 1px solid var(--cyan);
+    border-radius: 18px; padding: 20px; max-height: 88vh; overflow-y: auto;
+  }
+  pre {
+    background: #030712; border: 1px solid rgba(148,163,184,0.22); border-radius: 10px;
+    padding: 12px; overflow-x: auto; font-size: 12px; color: #a5f3fc;
+  }
+</style>
+</head>
+<body>
+<div class="wrap">
+  <div class="topbar">
+    <div class="brand">
+      <div class="badge">🛰️</div>
+      <div>
+        <h1>ORBITAL ROVER RESCUE <span style="color:var(--gold);font-size:13px;">EPISODE 2</span></h1>
+        <small>TriDev Cosmos (@tridevcosmos) · Orbital Gravity Physics + Boids Swarm + AI Autopilot</small>
+      </div>
+    </div>
+    <div class="stats">
+      <span class="pill" id="statScore">⭐ Score: 0</span>
+      <span class="pill" id="statFuel">⚡ Battery: 100%</span>
+      <span class="pill" id="statPods">🤖 Rescued: 0/0</span>
+      <button class="btn" id="btnAi" onclick="toggleAutopilot()">🧠 AI Autopilot: OFF</button>
+      <button class="btn" id="btnPred" onclick="togglePredict()">🔭 Orbit Predict: ON</button>
+      <button class="btn" id="btnAudio" onclick="toggleSound()">🔊 Sound: ON</button>
+      <button class="btn btn-gold" onclick="openCodeModal()">💡 Space Physics &amp; AI</button>
+      <a class="btn btn-primary" href="../../index.html">🌌 Cosmos Hub</a>
+    </div>
+  </div>
+
+  <div class="grid">
+    <div class="card">
+      <div class="levels" id="levelTabs"></div>
+      <canvas id="spaceCanvas" width="760" height="480"></canvas>
+      <div class="controls-bar">
+        <div class="dpad">
+          <button class="btn" onpointerdown="holdKey('ArrowLeft',1)" onpointerup="holdKey('ArrowLeft',0)" onpointerleave="holdKey('ArrowLeft',0)">⬅️ Port</button>
+          <button class="btn" onpointerdown="holdKey('ArrowUp',1)" onpointerup="holdKey('ArrowUp',0)" onpointerleave="holdKey('ArrowUp',0)">🔥 Main</button>
+          <button class="btn" onpointerdown="holdKey('ArrowDown',1)" onpointerup="holdKey('ArrowDown',0)" onpointerleave="holdKey('ArrowDown',0)">❄️ Retro</button>
+          <button class="btn" onpointerdown="holdKey('ArrowRight',1)" onpointerup="holdKey('ArrowRight',0)" onpointerleave="holdKey('ArrowRight',0)">➡️ Starboard</button>
+        </div>
+        <div style="display:flex;gap:8px;">
+          <button class="btn" onclick="resetSector()">↻ Reset Sector</button>
+          <button class="btn btn-primary" id="btnNext" onclick="nextSector()" style="display:none;">Next Sector 🚀</button>
+        </div>
+      </div>
+      <p style="margin:8px 0 0;color:var(--muted);font-size:12.5px;" id="missionHint">
+        Use WASD / Arrow keys (or click-drag slingshot on canvas) to curve around planet gravity wells, rescue drifting Mini-Bots, and dock at the Gold Helios Gate!
+      </p>
+    </div>
+
+    <div class="card">
+      <h3 style="margin:0 0 6px;font-size:16px;">🛸 HELIOS-9 AI FLIGHT TELEMETRY</h3>
+      <p style="margin:0;color:var(--muted);font-size:13px;" id="sectorDesc"></p>
+
+      <div class="telem-grid">
+        <div class="metric"><small>Gravity Pull (GM/r²)</small><strong id="mGrav">0.00 m/s²</strong></div>
+        <div class="metric"><small>Velocity Vector</small><strong id="mVel">0.0 km/s</strong></div>
+        <div class="metric"><small>AI Mode</small><strong id="mAiMode">MANUAL PILOT</strong></div>
+        <div class="metric"><small>Swarm Escort</small><strong id="mBoids">0 Drones</strong></div>
+      </div>
+
+      <div class="log" id="aiLog"></div>
+
+      <div style="margin-top:12px;display:flex;flex-wrap:wrap;gap:8px;">
+        <a class="btn" href="https://rautdeepak2025.github.io/tridev-sparkbot-ai-quest/" target="_blank" rel="noopener">🤖 Play Ep.1 SparkBot AI</a>
+        <a class="btn" href="https://www.youtube.com/@tridevcosmos" target="_blank" rel="noopener">▶️ @tridevcosmos</a>
+        <a class="btn" href="https://www.reddit.com/r/tridevcosmos/" target="_blank" rel="noopener">💬 r/tridevcosmos</a>
+      </div>
+    </div>
+  </div>
+</div>
+
+<div class="modal" id="codeModal">
+  <div class="modal-card">
+    <div style="display:flex;justify-content:space-between;align-items:center;">
+      <h2 style="margin:0;font-size:19px;">🛰️ Real Space Physics + AI Running Inside This Browser</h2>
+      <button class="btn" onclick="closeCodeModal()">✕ Close</button>
+    </div>
+    <p style="color:var(--muted);font-size:14px;">Every planet bends your rover's flight path using Newton's Universal Gravitation, integrates velocity with 2nd-order Verlet physics, renders a 60-step future trajectory lookahead, and lets a PD Autopilot + Boids Drone Swarm navigate autonomously:</p>
+<pre>// 1. Newton Gravity + 60-Step Trajectory Lookahead (RK2 / Symplectic Euler)
+for (const planet of sector.planets) {
+  const dx = planet.x - rover.x, dy = planet.y - rover.y;
+  const dist2 = Math.max(480, dx*dx + dy*dy);
+  const f = (planet.mass * G) / dist2;
+  const inv = 1 / Math.sqrt(dist2);
+  ax += dx * inv * f;
+  ay += dy * inv * f;
+}
+
+// 2. Autonomous PD Guidance Controller (When AI Autopilot = ON)
+const target = nearestRemainingPod || sector.gate;
+const desiredVx = clamp((target.x - rover.x) * 0.045, -3.4, 3.4);
+const desiredVy = clamp((target.y - rover.y) * 0.045, -3.4, 3.4);
+const thrustX = clamp((desiredVx - rover.vx) * 0.14 - ax * 0.6, -0.13, 0.13);
+const thrustY = clamp((desiredVy - rover.vy) * 0.14 - ay * 0.6, -0.13, 0.13);</pre>
+    <p style="color:var(--green);font-size:13px;font-weight:700;">Read the full Episode 2 Engineering Blog at <a href="../../blog/02-orbital-gravity-physics-and-ai-autopilot-in-js.html" style="color:var(--cyan);">TriDev Cosmos Devlog #2</a>.</p>
+  </div>
+</div>
+
+<script>
+const canvas = document.getElementById("spaceCanvas");
+const ctx = canvas.getContext("2d");
+const W = canvas.width, H = canvas.height;
+const G = 4.2;
+
+const SECTORS = [
+  {
+    name: "1. Lunar Slingshot",
+    desc: "Use the glowing Cyan Moon's gravity well to curve into the stranded Astro-Bot and dock at Helios Gate.",
+    start: { x: 88, y: 380, vx: 1.35, vy: -0.95 },
+    gate: { x: 675, y: 105, r: 24 },
+    planets: [{ x: 380, y: 245, r: 44, mass: 1250, c1: "#38bdf8", c2: "#1d4ed8", name: "Luna-IX" }],
+    pods: [{ x: 430, y: 112 }, { x: 255, y: 175 }],
+    hazards: [{ x: 525, y: 315, r: 22, vx: 0, vy: 0 }],
+    boids: 0,
+  },
+  {
+    name: "2. Solar Flare Orbit",
+    desc: "Pass near Sol-7 to recharge solar battery while dodging red plasma asteroids!",
+    start: { x: 78, y: 120, vx: 1.5, vy: 0.4 },
+    gate: { x: 678, y: 375, r: 24 },
+    planets: [{ x: 370, y: 240, r: 52, mass: 1680, c1: "#fbbf24", c2: "#ea580c", name: "Sol-7", solar: true }],
+    pods: [{ x: 230, y: 350 }, { x: 520, y: 135 }, { x: 550, y: 325 }],
+    hazards: [{ x: 245, y: 195, r: 20, vx: 0, vy: 0.55 }, { x: 500, y: 255, r: 22, vx: 0, vy: -0.6 }],
+    boids: 3,
+  },
+  {
+    name: "3. Binary Gravity Twins",
+    desc: "Dual-star 3-body field! Turn AI Autopilot ON or curve between both gravity wells.",
+    start: { x: 75, y: 240, vx: 1.2, vy: -1.1 },
+    gate: { x: 685, y: 240, r: 24 },
+    planets: [
+      { x: 310, y: 165, r: 36, mass: 1150, c1: "#a855f7", c2: "#4f46e5", name: "Twin-Alpha" },
+      { x: 455, y: 315, r: 36, mass: 1150, c1: "#38bdf8", c2: "#0f766e", name: "Twin-Beta" }
+    ],
+    pods: [{ x: 375, y: 78 }, { x: 380, y: 405 }, { x: 560, y: 185 }],
+    hazards: [{ x: 382, y: 240, r: 21, vx: 0.35, vy: -0.35 }],
+    boids: 5,
+  },
+  {
+    name: "4. Nebula Swarm Escort",
+    desc: "6 Boids Flocking Drones fly in real Separation+Alignment+Cohesion formation through an asteroid corridor!",
+    start: { x: 80, y: 400, vx: 1.4, vy: -0.7 },
+    gate: { x: 685, y: 88, r: 24 },
+    planets: [{ x: 400, y: 250, r: 42, mass: 1380, c1: "#34d399", c2: "#0369a1", name: "Gaia-Orb" }],
+    pods: [{ x: 185, y: 155 }, { x: 410, y: 120 }, { x: 585, y: 325 }],
+    hazards: [
+      { x: 255, y: 280, r: 20, vx: 0.45, vy: 0.25 },
+      { x: 525, y: 215, r: 22, vx: -0.35, vy: 0.45 },
+      { x: 335, y: 385, r: 19, vx: 0.4, vy: -0.3 }
+    ],
+    boids: 7,
+  },
+  {
+    name: "5. Kepler Black Hole Vault",
+    desc: "Final Boss Sector: Escape Kepler Singularity's intense gravity pull after rescuing all 4 Quantum Bots!",
+    start: { x: 82, y: 240, vx: 1.75, vy: -1.35 },
+    gate: { x: 685, y: 240, r: 26 },
+    planets: [
+      { x: 375, y: 240, r: 46, mass: 2050, c1: "#090d1f", c2: "#a855f7", name: "Kepler-Core", blackhole: true },
+      { x: 545, y: 120, r: 24, mass: 520, c1: "#38bdf8", c2: "#1d4ed8", name: "Relay-Moon" }
+    ],
+    pods: [{ x: 235, y: 110 }, { x: 235, y: 370 }, { x: 515, y: 365 }, { x: 455, y: 95 }],
+    hazards: [
+      { x: 270, y: 240, r: 18, vx: 0, vy: 0.75 },
+      { x: 485, y: 240, r: 18, vx: 0, vy: -0.75 }
+    ],
+    boids: 8,
+  }
+];
+
+let curIdx = 0, score = 0, battery = 100, autopilot = false, showPred = true, soundOn = true;
+let won = false, crashed = false;
+let rover = {}, pods = [], hazards = [], boids = [], stars = [], trail = [];
+const keys = {};
+let audioCtx = null;
+
+for (let i = 0; i < 95; i++) {
+  stars.push({ x: (i * 197) % W, y: (i * 113) % H, r: (i % 3) * 0.6 + 0.6, a: 0.35 + (i % 5) * 0.13 });
+}
+
+function playTone(freq, dur = 0.11, type = "sine", vol = 0.05) {
+  if (!soundOn) return;
+  try {
+    audioCtx = audioCtx || new (window.AudioContext || window.webkitAudioContext)();
+    const osc = audioCtx.createOscillator();
+    const gain = audioCtx.createGain();
+    osc.type = type; osc.frequency.value = freq;
+    gain.gain.setValueAtTime(vol, audioCtx.currentTime);
+    gain.gain.exponentialRampToValueAtTime(0.001, audioCtx.currentTime + dur);
+    osc.connect(gain); gain.connect(audioCtx.destination);
+    osc.start(); osc.stop(audioCtx.currentTime + dur);
+  } catch (_) {}
+}
+
+function logMsg(msg) {
+  const el = document.getElementById("aiLog");
+  const t = new Date().toTimeString().slice(0, 8);
+  el.innerHTML += `<div>[${t}] ${msg}</div>`;
+  el.scrollTop = el.scrollHeight;
+}
+
+function buildTabs() {
+  const wrap = document.getElementById("levelTabs");
+  wrap.innerHTML = "";
+  SECTORS.forEach((s, i) => {
+    const b = document.createElement("button");
+    b.className = "lvl-btn" + (i === curIdx ? " active" : "");
+    b.textContent = s.name;
+    b.onclick = () => loadSector(i);
+    wrap.appendChild(b);
+  });
+}
+
+function loadSector(idx) {
+  curIdx = idx;
+  const s = SECTORS[curIdx];
+  rover = { x: s.start.x, y: s.start.y, vx: s.start.vx, vy: s.start.vy, r: 11, ax: 0, ay: 0 };
+  pods = s.pods.map(p => ({ x: p.x, y: p.y, got: false }));
+  hazards = s.hazards.map(h => ({ ...h }));
+  boids = Array.from({ length: s.boids }, (_, k) => ({
+    x: rover.x - 18 + (k % 3) * 14, y: rover.y + (k - 2) * 12,
+    vx: rover.vx + (Math.random() - 0.5) * 0.6, vy: rover.vy + (Math.random() - 0.5) * 0.6
+  }));
+  trail = [];
+  battery = 100; won = false; crashed = false;
+  document.getElementById("btnNext").style.display = "none";
+  document.getElementById("sectorDesc").textContent = s.desc;
+  document.getElementById("aiLog").innerHTML = "";
+  logMsg(`Loaded ${s.name}. Planets: ${s.planets.map(p => p.name).join(", ")}.`);
+  if (s.boids > 0) logMsg(`Boids Flocking AI spawned ${s.boids} escort astro-drones.`);
+  buildTabs();
+}
+
+function resetSector() { loadSector(curIdx); }
+function nextSector() { loadSector((curIdx + 1) % SECTORS.length); }
+function toggleAutopilot() {
+  autopilot = !autopilot;
+  const b = document.getElementById("btnAi");
+  b.textContent = `🧠 AI Autopilot: ${autopilot ? "ON" : "OFF"}`;
+  b.className = autopilot ? "btn btn-ai-on" : "btn";
+  document.getElementById("mAiMode").textContent = autopilot ? "PD AUTOPILOT" : "MANUAL PILOT";
+  logMsg(autopilot ? "Autonomous PD Gravity-Compensated Autopilot ENGAGED." : "Switched to Manual Pilot thrusters.");
+}
+function togglePredict() {
+  showPred = !showPred;
+  document.getElementById("btnPred").textContent = `🔭 Orbit Predict: ${showPred ? "ON" : "OFF"}`;
+}
+function toggleSound() {
+  soundOn = !soundOn;
+  document.getElementById("btnAudio").textContent = `🔊 Sound: ${soundOn ? "ON" : "OFF"}`;
+}
+function openCodeModal() { document.getElementById("codeModal").classList.add("open"); }
+function closeCodeModal() { document.getElementById("codeModal").classList.remove("open"); }
+function holdKey(k, state) { keys[k] = !!state; }
+
+window.addEventListener("keydown", e => {
+  keys[e.key] = true;
+  if (["ArrowUp", "ArrowDown", "ArrowLeft", "ArrowRight", " "].includes(e.key)) e.preventDefault();
+});
+window.addEventListener("keyup", e => { keys[e.key] = false; });
+
+let dragStart = null;
+canvas.addEventListener("pointerdown", e => {
+  const rect = canvas.getBoundingClientRect();
+  dragStart = { x: (e.clientX - rect.left) * (W / rect.width), y: (e.clientY - rect.top) * (H / rect.height) };
+});
+canvas.addEventListener("pointerup", e => {
+  if (!dragStart || won || crashed) return;
+  const rect = canvas.getBoundingClientRect();
+  const ex = (e.clientX - rect.left) * (W / rect.width), ey = (e.clientY - rect.top) * (H / rect.height);
+  const dx = dragStart.x - ex, dy = dragStart.y - ey;
+  if (Math.hypot(dx, dy) > 10 && battery > 2) {
+    rover.vx += Math.max(-1.8, Math.min(1.8, dx * 0.015));
+    rover.vy += Math.max(-1.8, Math.min(1.8, dy * 0.015));
+    battery = Math.max(0, battery - 5);
+    playTone(320, 0.08, "triangle");
+  }
+  dragStart = null;
+});
+
+function gravAt(x, y, s) {
+  let ax = 0, ay = 0, nearSolar = false;
+  for (const pl of s.planets) {
+    const dx = pl.x - x, dy = pl.y - y;
+    const d2 = Math.max(pl.r * pl.r * 1.15, dx * dx + dy * dy);
+    const d = Math.sqrt(d2);
+    const f = (pl.mass * G) / (d2 * 100);
+    ax += (dx / d) * f;
+    ay += (dy / d) * f;
+    if (pl.solar && d < pl.r + 75) nearSolar = true;
+  }
+  return { ax, ay, nearSolar };
+}
+
+function stepPhysics() {
+  const s = SECTORS[curIdx];
+  if (won || crashed) return;
+
+  const { ax: gAx, ay: gAy, nearSolar } = gravAt(rover.x, rover.y, s);
+  let tx = 0, ty = 0;
+
+  if (autopilot) {
+    const remPod = pods.find(p => !p.got);
+    const tgt = remPod || s.gate;
+    const dx = tgt.x - rover.x, dy = tgt.y - rover.y;
+    const dist = Math.max(1, Math.hypot(dx, dy));
+    const speedCap = dist < 60 ? 2.1 : 3.2;
+    let dvx = (dx / dist) * speedCap, dvy = (dy / dist) * speedCap;
+    // Hazard & planet collision repulsion
+    for (const pl of s.planets) {
+      const rx = rover.x - pl.x, ry = rover.y - pl.y, rd = Math.hypot(rx, ry);
+      if (rd < pl.r + 36) { dvx += (rx / rd) * 2.5; dvy += (ry / rd) * 2.5; }
+    }
+    for (const hz of hazards) {
+      const rx = rover.x - hz.x, ry = rover.y - hz.y, rd = Math.hypot(rx, ry);
+      if (rd < hz.r + 48) { dvx += (rx / rd) * 3.0; dvy += (ry / rd) * 3.0; }
+    }
+    tx = Math.max(-0.11, Math.min(0.11, (dvx - rover.vx) * 0.14 - gAx * 0.45));
+    ty = Math.max(-0.11, Math.min(0.11, (dvy - rover.vy) * 0.14 - gAy * 0.45));
+  } else if (battery > 0) {
+    if (keys["ArrowLeft"] || keys["a"] || keys["A"]) tx -= 0.095;
+    if (keys["ArrowRight"] || keys["d"] || keys["D"]) tx += 0.095;
+    if (keys["ArrowUp"] || keys["w"] || keys["W"]) ty -= 0.095;
+    if (keys["ArrowDown"] || keys["s"] || keys["S"]) ty += 0.095;
+  }
+
+  if (Math.abs(tx) > 0.005 || Math.abs(ty) > 0.005) {
+    battery = Math.max(0, battery - 0.11);
+  }
+  if (nearSolar) battery = Math.min(100, battery + 0.35);
+
+  rover.ax = gAx + tx;
+  rover.ay = gAy + ty;
+  rover.vx = Math.max(-5.2, Math.min(5.2, rover.vx + rover.ax));
+  rover.vy = Math.max(-5.2, Math.min(5.2, rover.vy + rover.ay));
+  rover.x += rover.vx;
+  rover.y += rover.vy;
+
+  // Soft boundary bounce
+  if (rover.x < 14) { rover.x = 14; rover.vx = Math.abs(rover.vx) * 0.6; }
+  if (rover.x > W - 14) { rover.x = W - 14; rover.vx = -Math.abs(rover.vx) * 0.6; }
+  if (rover.y < 14) { rover.y = 14; rover.vy = Math.abs(rover.vy) * 0.6; }
+  if (rover.y > H - 14) { rover.y = H - 14; rover.vy = -Math.abs(rover.vy) * 0.6; }
+
+  trail.push({ x: rover.x, y: rover.y });
+  if (trail.length > 48) trail.shift();
+
+  // Move hazards
+  for (const hz of hazards) {
+    hz.x += hz.vx; hz.y += hz.vy;
+    if (hz.x < 40 || hz.x > W - 40) hz.vx *= -1;
+    if (hz.y < 40 || hz.y > H - 40) hz.vy *= -1;
+    if (Math.hypot(hz.x - rover.x, hz.y - rover.y) < hz.r + rover.r - 2) {
+      crashed = true; playTone(120, 0.28, "sawtooth", 0.08);
+      logMsg("Hull struck plasma asteroid! Click Reset Sector to launch again.");
+    }
+  }
+
+  // Planet crash check
+  for (const pl of s.planets) {
+    if (Math.hypot(pl.x - rover.x, pl.y - rover.y) < pl.r + rover.r - 2) {
+      crashed = true; playTone(110, 0.3, "sawtooth", 0.08);
+      logMsg(`Rover entered ${pl.name} surface! Reset Sector to retry slingshot.`);
+    }
+  }
+
+  // Collect pods
+  for (const pd of pods) {
+    if (!pd.got && Math.hypot(pd.x - rover.x, pd.y - rover.y) < 22) {
+      pd.got = true; score += 150; playTone(660, 0.14, "triangle", 0.07);
+      logMsg(`Rescued Mini-Bot! +150 pts (${pods.filter(q => q.got).length}/${pods.length})`);
+    }
+  }
+
+  // Dock check
+  const allPods = pods.every(q => q.got);
+  if (allPods && Math.hypot(s.gate.x - rover.x, s.gate.y - rover.y) < s.gate.r + rover.r) {
+    won = true;
+    const bonus = Math.round(battery * 2) + 250;
+    score += bonus;
+    playTone(523, 0.12); setTimeout(() => playTone(659, 0.12), 110); setTimeout(() => playTone(784, 0.2), 220);
+    logMsg(`SECTOR CLEARED! Docked at Helios-9 Gate (+${bonus} bonus pts).`);
+    document.getElementById("btnNext").style.display = "inline-block";
+  }
+
+  // Boids flocking drones around rover
+  for (let i = 0; i < boids.length; i++) {
+    const b = boids[i];
+    let sepX = 0, sepY = 0, aliX = 0, aliY = 0, cnt = 0;
+    for (let j = 0; j < boids.length; j++) {
+      if (i === j) continue;
+      const o = boids[j];
+      const d = Math.hypot(o.x - b.x, o.y - b.y);
+      if (d < 55 && d > 0) {
+        if (d < 26) { sepX += (b.x - o.x) / d; sepY += (b.y - o.y) / d; }
+        aliX += o.vx; aliY += o.vy; cnt++;
+      }
+    }
+    const cohX = (rover.x - b.x) * 0.008, cohY = (rover.y - b.y) * 0.008;
+    b.vx += sepX * 0.08 + cohX + (cnt ? (aliX / cnt - b.vx) * 0.03 : 0);
+    b.vy += sepY * 0.08 + cohY + (cnt ? (aliY / cnt - b.vy) * 0.03 : 0);
+    const sp = Math.hypot(b.vx, b.vy);
+    if (sp > 3.6) { b.vx = (b.vx / sp) * 3.6; b.vy = (b.vy / sp) * 3.6; }
+    b.x += b.vx; b.y += b.vy;
+  }
+
+  // Telemetry UI update
+  const gMag = Math.hypot(gAx, gAy) * 100;
+  const vMag = Math.hypot(rover.vx, rover.vy) * 2.4;
+  document.getElementById("statScore").textContent = `⭐ Score: ${score}`;
+  document.getElementById("statFuel").textContent = `⚡ Battery: ${Math.round(battery)}%`;
+  document.getElementById("statPods").textContent = `🤖 Rescued: ${pods.filter(q => q.got).length}/${pods.length}`;
+  document.getElementById("mGrav").textContent = `${gMag.toFixed(2)} m/s²`;
+  document.getElementById("mVel").textContent = `${vMag.toFixed(1)} km/s`;
+  document.getElementById("mBoids").textContent = `${boids.length} Drones`;
+}
+
+function draw() {
+  const s = SECTORS[curIdx];
+  ctx.clearRect(0, 0, W, H);
+
+  for (const st of stars) {
+    ctx.fillStyle = `rgba(226,232,240,${st.a})`;
+    ctx.beginPath(); ctx.arc(st.x, st.y, st.r, 0, Math.PI * 2); ctx.fill();
+  }
+
+  // Predictive trajectory arc (60 future physics steps)
+  if (showPred && !won && !crashed) {
+    let px = rover.x, py = rover.y, pvx = rover.vx, pvy = rover.vy;
+    ctx.beginPath(); ctx.moveTo(px, py);
+    for (let k = 0; k < 60; k++) {
+      const g = gravAt(px, py, s);
+      pvx += g.ax; pvy += g.ay;
+      px += pvx; py += pvy;
+      ctx.lineTo(px, py);
+    }
+    ctx.strokeStyle = "rgba(56, 189, 248, 0.35)";
+    ctx.setLineDash([5, 5]); ctx.lineWidth = 2; ctx.stroke(); ctx.setLineDash([]);
+  }
+
+  // Planets + gravity wells
+  for (const pl of s.planets) {
+    ctx.strokeStyle = pl.blackhole ? "rgba(168,85,247,0.28)" : "rgba(56,189,248,0.16)";
+    ctx.lineWidth = 1.5;
+    for (const rr of [pl.r + 28, pl.r + 60]) {
+      ctx.beginPath(); ctx.arc(pl.x, pl.y, rr, 0, Math.PI * 2); ctx.stroke();
+    }
+    const grad = ctx.createRadialGradient(pl.x - pl.r * 0.3, pl.y - pl.r * 0.3, pl.r * 0.15, pl.x, pl.y, pl.r);
+    grad.addColorStop(0, pl.c1); grad.addColorStop(1, pl.c2);
+    ctx.fillStyle = grad;
+    ctx.beginPath(); ctx.arc(pl.x, pl.y, pl.r, 0, Math.PI * 2); ctx.fill();
+    if (pl.blackhole) {
+      ctx.strokeStyle = "#f472b6"; ctx.lineWidth = 3;
+      ctx.beginPath(); ctx.arc(pl.x, pl.y, pl.r + 3, 0, Math.PI * 2); ctx.stroke();
+    }
+    ctx.fillStyle = "#e2e8f0"; ctx.font = "bold 11px system-ui"; ctx.textAlign = "center";
+    ctx.fillText(pl.name, pl.x, pl.y + pl.r + 16);
+  }
+
+  // Helios Dock Gate
+  const allGot = pods.every(q => q.got);
+  ctx.strokeStyle = allGot ? "#fbbf24" : "rgba(251,191,36,0.35)";
+  ctx.lineWidth = allGot ? 4 : 2;
+  ctx.beginPath(); ctx.arc(s.gate.x, s.gate.y, s.gate.r, 0, Math.PI * 2); ctx.stroke();
+  ctx.fillStyle = allGot ? "rgba(251,191,36,0.25)" : "rgba(251,191,36,0.06)";
+  ctx.fill();
+  ctx.fillStyle = allGot ? "#fde047" : "#94a3b8";
+  ctx.font = "bold 11px system-ui"; ctx.textAlign = "center";
+  ctx.fillText(allGot ? "DOCK OPEN!" : "HELIOS GATE", s.gate.x, s.gate.y - s.gate.r - 8);
+
+  // Stranded Mini-Bots
+  for (const pd of pods) {
+    if (pd.got) continue;
+    ctx.fillStyle = "#34d399";
+    ctx.beginPath(); ctx.arc(pd.x, pd.y, 10, 0, Math.PI * 2); ctx.fill();
+    ctx.fillStyle = "#040714"; ctx.fillRect(pd.x - 5, pd.y - 3, 4, 4); ctx.fillRect(pd.x + 1, pd.y - 3, 4, 4);
+  }
+
+  // Hazards
+  for (const hz of hazards) {
+    ctx.fillStyle = "#dc2626";
+    ctx.beginPath(); ctx.arc(hz.x, hz.y, hz.r, 0, Math.PI * 2); ctx.fill();
+    ctx.strokeStyle = "#fca5a5"; ctx.lineWidth = 2; ctx.stroke();
+  }
+
+  // Boids Swarm Drones
+  for (const b of boids) {
+    ctx.fillStyle = "#c084fc";
+    ctx.beginPath(); ctx.arc(b.x, b.y, 4.2, 0, Math.PI * 2); ctx.fill();
+  }
+
+  // Rover trail
+  if (trail.length > 1) {
+    ctx.beginPath(); ctx.moveTo(trail[0].x, trail[0].y);
+    for (const p of trail) ctx.lineTo(p.x, p.y);
+    ctx.strokeStyle = "rgba(52, 211, 153, 0.5)"; ctx.lineWidth = 2.5; ctx.stroke();
+  }
+
+  // Rover
+  ctx.fillStyle = crashed ? "#ef4444" : (won ? "#fbbf24" : "#38bdf8");
+  ctx.beginPath(); ctx.arc(rover.x, rover.y, rover.r, 0, Math.PI * 2); ctx.fill();
+  ctx.strokeStyle = "#ffffff"; ctx.lineWidth = 2; ctx.stroke();
+
+  if (won || crashed) {
+    ctx.fillStyle = "rgba(2, 6, 23, 0.72)";
+    ctx.fillRect(155, 190, 450, 100);
+    ctx.strokeStyle = won ? "#fbbf24" : "#f87171"; ctx.lineWidth = 2;
+    ctx.strokeRect(155, 190, 450, 100);
+    ctx.fillStyle = won ? "#fde047" : "#fca5a5";
+    ctx.font = "bold 24px system-ui"; ctx.textAlign = "center";
+    ctx.fillText(won ? "SECTOR CLEARED! 🚀" : "HULL COLLISION!", W / 2, 232);
+    ctx.fillStyle = "#e2e8f0"; ctx.font = "14px system-ui";
+    ctx.fillText(won ? "Click Next Sector to launch into deeper Cosmos!" : "Click Reset Sector to try a wider orbital slingshot!", W / 2, 265);
+  }
+}
+
+function loop() {
+  stepPhysics();
+  draw();
+  requestAnimationFrame(loop);
+}
+
+loadSector(0);
+loop();
+</script>
+</body>
+</html>
