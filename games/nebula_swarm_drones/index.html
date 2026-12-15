@@ -1,0 +1,388 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Nebula Swarm Drones — Boids Flocking AI Game | TriDev Cosmos</title>
+<style>
+  :root {
+    --bg: #040714; --panel: rgba(12, 18, 42, 0.92); --border: rgba(168, 85, 247, 0.34);
+    --cyan: #38bdf8; --violet: #a855f7; --gold: #fbbf24; --green: #34d399; --red: #f87171;
+    --text: #f1f5f9; --muted: #94a3b8;
+  }
+  * { box-sizing: border-box; }
+  body { margin:0; font-family:system-ui,-apple-system,Segoe UI,Roboto,sans-serif; background:radial-gradient(circle at 75% 15%, #1d1042 0%, var(--bg) 58%); color:var(--text); min-height:100vh; }
+  .wrap { max-width:1220px; margin:0 auto; padding:14px 18px 28px; }
+  .topbar { display:flex; flex-wrap:wrap; align-items:center; justify-content:space-between; gap:12px; background:var(--panel); border:1px solid var(--border); border-radius:16px; padding:12px 16px; margin-bottom:14px; }
+  .brand { display:flex; align-items:center; gap:12px; }
+  .badge { width:40px; height:40px; border-radius:12px; background:linear-gradient(135deg,var(--violet),var(--cyan)); display:grid; place-items:center; font-size:20px; }
+  .brand h1 { margin:0; font-size:18px; }
+  .brand small { color:var(--cyan); display:block; font-size:12px; }
+  .stats { display:flex; flex-wrap:wrap; gap:8px; align-items:center; }
+  .pill { background:rgba(15,23,42,0.9); border:1px solid rgba(148,163,184,0.25); padding:6px 11px; border-radius:999px; font-size:13px; font-weight:700; }
+  button.btn, a.btn { cursor:pointer; border-radius:10px; padding:8px 13px; font-weight:700; font-size:13px; text-decoration:none; background:#1e293b; color:var(--text); border:1px solid rgba(148,163,184,0.3); }
+  .btn-primary { background:linear-gradient(135deg,var(--violet),var(--cyan)) !important; color:#040714 !important; border:none !important; }
+  .btn-gold { background:var(--gold) !important; color:#040714 !important; border:none !important; }
+  .grid { display:grid; grid-template-columns:1.55fr 1fr; gap:14px; align-items:start; }
+  @media (max-width:960px) { .grid { grid-template-columns:1fr; } }
+  .card { background:var(--panel); border:1px solid var(--border); border-radius:16px; padding:14px; }
+  .levels { display:flex; flex-wrap:wrap; gap:6px; margin-bottom:10px; }
+  .lvl-btn { font-size:12px; padding:6px 10px; border-radius:9px; background:#0f172a; color:var(--muted); border:1px solid rgba(148,163,184,0.2); cursor:pointer; font-weight:700; }
+  .lvl-btn.active { background:var(--violet); color:#ffffff; border-color:var(--violet); }
+  canvas { width:100%; height:auto; border-radius:12px; display:block; background:#030612; border:1px solid rgba(168,85,247,0.25); cursor:crosshair; touch-action:none; }
+  .sliders { display:grid; grid-template-columns:1fr 1fr; gap:8px; margin-top:10px; }
+  .sbox { background:rgba(15,23,42,0.85); border:1px solid rgba(148,163,184,0.2); border-radius:10px; padding:8px 10px; font-size:12px; }
+  .sbox label { display:flex; justify-content:space-between; color:var(--cyan); font-weight:700; margin-bottom:4px; }
+  .sbox input { width:100%; accent-color:var(--violet); }
+  .log { margin-top:10px; background:#02050f; border:1px solid rgba(168,85,247,0.25); border-radius:10px; padding:10px; font-family:ui-monospace,Menlo,monospace; font-size:12px; color:#ddd6fe; height:145px; overflow-y:auto; }
+  .modal { position:fixed; inset:0; background:rgba(2,6,23,0.82); display:none; place-items:center; padding:18px; z-index:40; }
+  .modal.open { display:grid; }
+  .modal-card { max-width:720px; width:100%; background:#0b1228; border:1px solid var(--violet); border-radius:18px; padding:20px; max-height:88vh; overflow-y:auto; }
+  pre { background:#030712; border:1px solid rgba(148,163,184,0.22); border-radius:10px; padding:12px; overflow-x:auto; font-size:12px; color:#ddd6fe; }
+</style>
+</head>
+<body>
+<div class="wrap">
+  <div class="topbar">
+    <div class="brand">
+      <div class="badge">🐝</div>
+      <div>
+        <h1>NEBULA SWARM DRONES <span style="color:var(--gold);font-size:13px;">EPISODE 3</span></h1>
+        <small>TriDev Cosmos (@tridevcosmos) · Real-Time Boids Flocking AI + Autonomous Threat Shield</small>
+      </div>
+    </div>
+    <div class="stats">
+      <span class="pill" id="statScore">⭐ Score: 0</span>
+      <span class="pill" id="statWave">🌌 Wave: 1</span>
+      <span class="pill" id="statShield">🛡️ Station: 100%</span>
+      <button class="btn" id="btnAuto" onclick="toggleSwarmAuto()">🤖 Threat AI: ON</button>
+      <button class="btn" onclick="fireEmpPulse()">⚡ EMP Burst (Space)</button>
+      <button class="btn btn-gold" onclick="openCodeModal()">💡 Boids AI Code</button>
+      <a class="btn btn-primary" href="../../index.html">🌌 Cosmos Hub</a>
+    </div>
+  </div>
+
+  <div class="grid">
+    <div class="card">
+      <div class="levels" id="missionTabs"></div>
+      <canvas id="swarmCanvas" width="760" height="470"></canvas>
+      <div style="display:flex;flex-wrap:wrap;justify-content:space-between;align-items:center;gap:8px;margin-top:10px;">
+        <span style="color:var(--muted);font-size:12.5px;">Move/Click canvas to direct Swarm Beacon — or leave Threat AI ON so drones autonomously intercept meteors!</span>
+        <div style="display:flex;gap:8px;">
+          <button class="btn" onclick="resetMission()">↻ Reset Mission</button>
+          <button class="btn btn-primary" id="btnNext" onclick="nextMission()" style="display:none;">Next Mission 🚀</button>
+        </div>
+      </div>
+    </div>
+
+    <div class="card">
+      <h3 style="margin:0 0 6px;font-size:16px;">🐝 SWARM AI TUNING CONSOLE</h3>
+      <p style="margin:0;color:var(--muted);font-size:13px;" id="missionDesc"></p>
+
+      <div class="sliders">
+        <div class="sbox">
+          <label><span>Separation Weight</span><span id="vSep">1.6</span></label>
+          <input type="range" min="0.2" max="3.0" step="0.1" value="1.6" id="sSep" oninput="updateWeights()">
+        </div>
+        <div class="sbox">
+          <label><span>Alignment Weight</span><span id="vAli">1.1</span></label>
+          <input type="range" min="0.0" max="2.5" step="0.1" value="1.1" id="sAli" oninput="updateWeights()">
+        </div>
+        <div class="sbox">
+          <label><span>Cohesion Weight</span><span id="vCoh">1.0</span></label>
+          <input type="range" min="0.0" max="2.5" step="0.1" value="1.0" id="sCoh" oninput="updateWeights()">
+        </div>
+        <div class="sbox">
+          <label><span>Threat Intercept Gain</span><span id="vInt">1.8</span></label>
+          <input type="range" min="0.5" max="3.5" step="0.1" value="1.8" id="sInt" oninput="updateWeights()">
+        </div>
+      </div>
+
+      <div class="log" id="swarmLog"></div>
+
+      <div style="margin-top:12px;display:flex;flex-wrap:wrap;gap:8px;">
+        <a class="btn btn-gold" href="../../index.html#certificate">🏆 Claim Cadet Certificate</a>
+        <a class="btn" href="../../games/orbital_rover_rescue/index.html">🛰️ Play Ep.2 Orbital Rover</a>
+        <a class="btn" href="../../blog/04-boids-swarm-flocking-ai-space-drones.html">📖 Read Boids Devlog</a>
+      </div>
+    </div>
+  </div>
+</div>
+
+<div class="modal" id="codeModal">
+  <div class="modal-card">
+    <div style="display:flex;justify-content:space-between;align-items:center;">
+      <h2 style="margin:0;font-size:19px;">🐝 Boids Flocking + Autonomous Threat Interception</h2>
+      <button class="btn" onclick="closeCodeModal()">✕ Close</button>
+    </div>
+    <p style="color:var(--muted);font-size:14px;">Craig Reynolds' 3 Boids rules combine locally inside every Space Drone at 60 FPS — plus an autonomous threat-scoring vector chasing the nearest danger to Helios-9 Station:</p>
+<pre>for (const d of drones) {
+  // 1. Separation: steer away from crowded neighbors (&lt; 30px)
+  // 2. Alignment: match average velocity of neighbors (&lt; 75px)
+  // 3. Cohesion: steer toward local flock center (&lt; 75px)
+  // 4. Threat Intercept: steer toward nearest asteroid to station
+  d.vx += sepX * wSep + aliX * wAli + cohX * wCoh + threatX * wInt;
+  d.vy += sepY * wSep + aliY * wAli + cohY * wCoh + threatY * wInt;
+}</pre>
+  </div>
+</div>
+
+<script>
+const canvas = document.getElementById("swarmCanvas");
+const ctx = canvas.getContext("2d");
+const W = canvas.width, H = canvas.height;
+
+const MISSIONS = [
+  { name: "1. Orion Shield", drones: 12, targets: 8, speed: 1.3, boss: false, desc: "Command 12 Boids drones to shatter 8 incoming Orion meteoroids before they hit Helios Solar Core." },
+  { name: "2. Magnetar Dust", drones: 16, targets: 12, speed: 1.55, boss: false, desc: "Adjust Cohesion and Intercept sliders in real time as 16 drones defend dual quadrants." },
+  { name: "3. Comet Hailstorm", drones: 20, targets: 15, speed: 1.85, boss: false, desc: "High-speed comet shower! Hit Spacebar (EMP Burst) when waves cluster near center." },
+  { name: "4. Binary Relay Defense", drones: 24, targets: 18, speed: 2.0, boss: false, desc: "24 autonomous Space Drones coordinate threat priority across outer asteroid rings." },
+  { name: "5. HyperMind Mothership", drones: 28, targets: 20, speed: 2.1, boss: true, desc: "Season Ep.3 Boss: overwhelm HyperMind Mothership shields with a 28-drone Nebula Swarm!" }
+];
+
+let curM = 0, score = 0, shield = 100, clearedCount = 0, autoThreat = true, won = false, lost = false, empCd = 0;
+let wSep = 1.6, wAli = 1.1, wCoh = 1.0, wInt = 1.8;
+let drones = [], threats = [], beacon = { x: W / 2, y: H / 2, active: false }, boss = null, spawnTimer = 0, empRing = 0;
+const station = { x: W / 2, y: H / 2, r: 28 };
+const stars = Array.from({ length: 85 }, (_, i) => ({ x: (i * 173) % W, y: (i * 97) % H, r: (i % 3) * 0.55 + 0.6 }));
+
+function logMsg(t) {
+  const el = document.getElementById("swarmLog");
+  el.innerHTML += `<div>[${new Date().toTimeString().slice(0, 8)}] ${t}</div>`;
+  el.scrollTop = el.scrollHeight;
+}
+function updateWeights() {
+  wSep = parseFloat(document.getElementById("sSep").value);
+  wAli = parseFloat(document.getElementById("sAli").value);
+  wCoh = parseFloat(document.getElementById("sCoh").value);
+  wInt = parseFloat(document.getElementById("sInt").value);
+  document.getElementById("vSep").textContent = wSep.toFixed(1);
+  document.getElementById("vAli").textContent = wAli.toFixed(1);
+  document.getElementById("vCoh").textContent = wCoh.toFixed(1);
+  document.getElementById("vInt").textContent = wInt.toFixed(1);
+}
+function toggleSwarmAuto() {
+  autoThreat = !autoThreat;
+  document.getElementById("btnAuto").textContent = `🤖 Threat AI: ${autoThreat ? "ON" : "OFF"}`;
+  logMsg(autoThreat ? "Autonomous Threat Intercept AI enabled." : "Manual Beacon Mode enabled.");
+}
+function openCodeModal() { document.getElementById("codeModal").classList.add("open"); }
+function closeCodeModal() { document.getElementById("codeModal").classList.remove("open"); }
+
+function buildTabs() {
+  const wrap = document.getElementById("missionTabs");
+  wrap.innerHTML = "";
+  MISSIONS.forEach((m, i) => {
+    const b = document.createElement("button");
+    b.className = "lvl-btn" + (i === curM ? " active" : "");
+    b.textContent = m.name;
+    b.onclick = () => loadMission(i);
+    wrap.appendChild(b);
+  });
+}
+
+function spawnThreat(spd) {
+  const edge = Math.floor(Math.random() * 4);
+  let x = 0, y = 0;
+  if (edge === 0) { x = Math.random() * W; y = -12; }
+  else if (edge === 1) { x = W + 12; y = Math.random() * H; }
+  else if (edge === 2) { x = Math.random() * W; y = H + 12; }
+  else { x = -12; y = Math.random() * H; }
+  const dx = station.x - x, dy = station.y - y, d = Math.hypot(dx, dy) || 1;
+  threats.push({ x, y, vx: (dx / d) * spd, vy: (dy / d) * spd, r: 10 + Math.random() * 5, hp: 1 });
+}
+
+function fireEmpPulse() {
+  if (empCd > 0 || won || lost) return;
+  empCd = 180; empRing = 12;
+  for (let i = threats.length - 1; i >= 0; i--) {
+    if (Math.hypot(threats[i].x - station.x, threats[i].y - station.y) < 190) {
+      threats.splice(i, 1); clearedCount++; score += 60;
+    }
+  }
+  if (boss) boss.hp = Math.max(0, boss.hp - 3);
+  logMsg("⚡ EMP Burst cleared nearby threats!");
+}
+
+window.addEventListener("keydown", e => { if (e.code === "Space") { e.preventDefault(); fireEmpPulse(); } });
+canvas.addEventListener("pointermove", e => {
+  const r = canvas.getBoundingClientRect();
+  beacon.x = (e.clientX - r.left) * (W / r.width);
+  beacon.y = (e.clientY - r.top) * (H / r.height);
+});
+canvas.addEventListener("pointerdown", () => { beacon.active = true; });
+canvas.addEventListener("pointerup", () => { beacon.active = false; });
+
+function loadMission(idx) {
+  curM = idx;
+  const m = MISSIONS[curM];
+  shield = 100; clearedCount = 0; won = false; lost = false; threats = []; spawnTimer = 0; empCd = 0;
+  drones = Array.from({ length: m.drones }, (_, i) => {
+    const a = (i / m.drones) * Math.PI * 2;
+    return { x: station.x + Math.cos(a) * 85, y: station.y + Math.sin(a) * 85, vx: -Math.sin(a) * 2.2, vy: Math.cos(a) * 2.2 };
+  });
+  boss = m.boss ? { x: 110, y: 110, vx: 1.1, vy: 0.7, r: 30, hp: 18, maxHp: 18 } : null;
+  for (let k = 0; k < 3; k++) spawnThreat(m.speed);
+  document.getElementById("btnNext").style.display = "none";
+  document.getElementById("missionDesc").textContent = m.desc;
+  document.getElementById("swarmLog").innerHTML = "";
+  logMsg(`Launched ${m.name} with ${m.drones} Boids drones.`);
+  buildTabs();
+}
+function resetMission() { loadMission(curM); }
+function nextMission() { loadMission((curM + 1) % MISSIONS.length); }
+
+function step() {
+  const m = MISSIONS[curM];
+  if (won || lost) return;
+  if (empCd > 0) empCd--;
+  if (empRing > 0) empRing = empRing > 195 ? 0 : empRing + 14;
+
+  spawnTimer++;
+  if (spawnTimer > 55 && threats.length < 7 && clearedCount + threats.length < m.targets) {
+    spawnTimer = 0;
+    spawnThreat(m.speed);
+  }
+
+  // Boss orbit
+  if (boss) {
+    boss.x += boss.vx; boss.y += boss.vy;
+    if (boss.x < 70 || boss.x > W - 70) boss.vx *= -1;
+    if (boss.y < 60 || boss.y > H - 60) boss.vy *= -1;
+    if (spawnTimer === 25 && threats.length < 6) {
+      const dx = station.x - boss.x, dy = station.y - boss.y, d = Math.hypot(dx, dy) || 1;
+      threats.push({ x: boss.x, y: boss.y, vx: (dx / d) * m.speed, vy: (dy / d) * m.speed, r: 10, hp: 1 });
+    }
+  }
+
+  // Boids Drones update
+  for (let i = 0; i < drones.length; i++) {
+    const d = drones[i];
+    let sepX = 0, sepY = 0, aliX = 0, aliY = 0, cohX = 0, cohY = 0, cnt = 0;
+    for (let j = 0; j < drones.length; j++) {
+      if (i === j) continue;
+      const o = drones[j];
+      const dist = Math.hypot(o.x - d.x, o.y - d.y);
+      if (dist < 78 && dist > 0) {
+        if (dist < 30) { sepX += (d.x - o.x) / dist; sepY += (d.y - o.y) / dist; }
+        aliX += o.vx; aliY += o.vy;
+        cohX += o.x; cohY += o.y;
+        cnt++;
+      }
+    }
+    let ax = sepX * 0.14 * wSep, ay = sepY * 0.14 * wSep;
+    if (cnt > 0) {
+      ax += ((aliX / cnt - d.vx) * 0.05) * wAli + (((cohX / cnt - d.x) * 0.005) * wCoh);
+      ay += ((aliY / cnt - d.vy) * 0.05) * wAli + (((cohY / cnt - d.y) * 0.005) * wCoh);
+    }
+
+    // Target either Beacon or Nearest Threat / Boss
+    let tgt = null;
+    if (beacon.active || !autoThreat) {
+      tgt = beacon;
+    } else if (threats.length > 0) {
+      let bestD = 1e9;
+      for (const th of threats) {
+        const dt = Math.hypot(th.x - d.x, th.y - d.y) * 0.55 + Math.hypot(th.x - station.x, th.y - station.y) * 0.45;
+        if (dt < bestD) { bestD = dt; tgt = th; }
+      }
+    } else if (boss && boss.hp > 0) {
+      tgt = boss;
+    } else {
+      tgt = { x: station.x + Math.cos(Date.now() * 0.002 + i) * 95, y: station.y + Math.sin(Date.now() * 0.002 + i) * 95 };
+    }
+    const tdx = tgt.x - d.x, tdy = tgt.y - d.y, td = Math.hypot(tdx, tdy) || 1;
+    ax += (tdx / td) * 0.16 * wInt;
+    ay += (tdy / td) * 0.16 * wInt;
+
+    d.vx += ax; d.vy += ay;
+    const sp = Math.hypot(d.vx, d.vy);
+    if (sp > 4.6) { d.vx = (d.vx / sp) * 4.6; d.vy = (d.vy / sp) * 4.6; }
+    d.x += d.vx; d.y += d.vy;
+    if (d.x < 10) d.x = 10; if (d.x > W - 10) d.x = W - 10;
+    if (d.y < 10) d.y = 10; if (d.y > H - 10) d.y = H - 10;
+
+    if (boss && boss.hp > 0 && Math.hypot(d.x - boss.x, d.y - boss.y) < boss.r + 6) {
+      boss.hp--; score += 45; d.vx *= -1; d.vy *= -1;
+      if (boss.hp <= 0) logMsg("💥 HyperMind Mothership Shields Shattered!");
+    }
+  }
+
+  // Threat collisions
+  for (let i = threats.length - 1; i >= 0; i--) {
+    const th = threats[i];
+    th.x += th.vx; th.y += th.vy;
+    if (Math.hypot(th.x - station.x, th.y - station.y) < th.r + station.r) {
+      shield = Math.max(0, shield - 20);
+      threats.splice(i, 1);
+      if (shield <= 0) { lost = true; logMsg("⚠️ Station Shield depleted! Click Reset Mission."); }
+      continue;
+    }
+    for (const d of drones) {
+      if (Math.hypot(th.x - d.x, th.y - d.y) < th.r + 7) {
+        threats.splice(i, 1);
+        clearedCount++; score += 50;
+        break;
+      }
+    }
+  }
+
+  if (clearedCount >= m.targets && threats.length === 0 && (!boss || boss.hp <= 0)) {
+    won = true;
+    score += 300;
+    document.getElementById("btnNext").style.display = "inline-block";
+    logMsg(`🏆 ${m.name} CLEARED! Claim your Cadet Certificate in Hub!`);
+  }
+
+  document.getElementById("statScore").textContent = `⭐ Score: ${score}`;
+  document.getElementById("statWave").textContent = `🌌 Targets: ${Math.min(clearedCount, m.targets)}/${m.targets}`;
+  document.getElementById("statShield").textContent = `🛡️ Station: ${shield}%`;
+}
+
+function draw() {
+  ctx.clearRect(0, 0, W, H);
+  for (const st of stars) {
+    ctx.fillStyle = "rgba(226,232,240,0.45)";
+    ctx.beginPath(); ctx.arc(st.x, st.y, st.r, 0, Math.PI * 2); ctx.fill();
+  }
+  if (empRing > 0) {
+    ctx.strokeStyle = "rgba(56,189,248,0.65)"; ctx.lineWidth = 4;
+    ctx.beginPath(); ctx.arc(station.x, station.y, empRing, 0, Math.PI * 2); ctx.stroke();
+  }
+  // Helios-9 Core Station
+  ctx.fillStyle = "#1d4ed8"; ctx.beginPath(); ctx.arc(station.x, station.y, station.r, 0, Math.PI * 2); ctx.fill();
+  ctx.strokeStyle = "#38bdf8"; ctx.lineWidth = 3; ctx.stroke();
+  ctx.fillStyle = "#e0f2fe"; ctx.font = "bold 10px system-ui"; ctx.textAlign = "center"; ctx.fillText("HELIOS-9", station.x, station.y + 4);
+
+  if (boss && boss.hp > 0) {
+    ctx.fillStyle = "#991b1b"; ctx.beginPath(); ctx.arc(boss.x, boss.y, boss.r, 0, Math.PI * 2); ctx.fill();
+    ctx.strokeStyle = "#f472b6"; ctx.lineWidth = 3; ctx.stroke();
+    ctx.fillStyle = "#fff"; ctx.font = "bold 11px system-ui"; ctx.fillText(`HYPERMIND (${boss.hp})`, boss.x, boss.y - boss.r - 8);
+  }
+  for (const th of threats) {
+    ctx.fillStyle = "#ef4444"; ctx.beginPath(); ctx.arc(th.x, th.y, th.r, 0, Math.PI * 2); ctx.fill();
+    ctx.strokeStyle = "#fca5a5"; ctx.lineWidth = 2; ctx.stroke();
+  }
+  for (const d of drones) {
+    const ang = Math.atan2(d.vy, d.vx);
+    ctx.save(); ctx.translate(d.x, d.y); ctx.rotate(ang);
+    ctx.fillStyle = "#c084fc";
+    ctx.beginPath(); ctx.moveTo(9, 0); ctx.lineTo(-6, -5); ctx.lineTo(-4, 0); ctx.lineTo(-6, 5); ctx.closePath(); ctx.fill();
+    ctx.restore();
+  }
+  if (won || lost) {
+    ctx.fillStyle = "rgba(2,6,23,0.75)"; ctx.fillRect(160, 185, 440, 95);
+    ctx.strokeStyle = won ? "#fbbf24" : "#f87171"; ctx.lineWidth = 2; ctx.strokeRect(160, 185, 440, 95);
+    ctx.fillStyle = won ? "#fde047" : "#fca5a5"; ctx.font = "bold 23px system-ui"; ctx.textAlign = "center";
+    ctx.fillText(won ? "SWARM VICTORY! 🐝🚀" : "SHIELD BREACHED!", W / 2, 225);
+    ctx.fillStyle = "#e2e8f0"; ctx.font = "13.5px system-ui";
+    ctx.fillText(won ? "Click Next Mission or claim your Space Cadet Certificate!" : "Click Reset Mission and adjust Boids weights!", W / 2, 255);
+  }
+}
+
+function loop() { step(); draw(); requestAnimationFrame(loop); }
+loadMission(0);
+loop();
+</script>
+</body>
+</html>
